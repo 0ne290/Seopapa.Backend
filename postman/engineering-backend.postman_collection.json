@@ -1,0 +1,42 @@
+{
+  "info": {
+    "name": "Engineering Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8080" },
+    { "key": "projectId", "value": "0123456789abcdef0123456789abcdef" }
+  ],
+  "item": [
+    {
+      "name": "Проверить liveness",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health/live" }
+    },
+    {
+      "name": "Проверить readiness",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health/ready" }
+    },
+    {
+      "name": "Создать проект",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/projects",
+        "body": { "mode": "raw", "raw": "{\"name\":\"Example\"}" }
+      }
+    },
+    {
+      "name": "Прочитать проект",
+      "request": { "method": "GET", "url": "{{baseUrl}}/projects/{{projectId}}" }
+    },
+    {
+      "name": "Отклонить пустое имя",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/projects",
+        "body": { "mode": "raw", "raw": "{\"name\":\"\"}" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+/.env
+/environment.local.json
+/artifacts/
+/service
+/service.exe

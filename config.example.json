@@ -1,0 +1,11 @@
+{
+  "HTTP": {
+    "Address": "127.0.0.1:8080"
+  },
+  "PostgreSQL": {
+    "DSN": { "From": "DatabaseURL" }
+  },
+  "Observability": {
+    "Environment": "development"
+  }
+}

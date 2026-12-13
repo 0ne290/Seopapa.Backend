@@ -1,0 +1,134 @@
+openapi: 3.1.0
+info:
+  title: Engineering Backend
+  version: 0.1.0
+servers:
+  - url: http://127.0.0.1:8080
+paths:
+  /health/live:
+    get:
+      operationId: healthLive
+      summary: Проверить доступность процесса
+      responses:
+        '200':
+          $ref: '#/components/responses/Healthy'
+  /health/ready:
+    get:
+      operationId: healthReady
+      summary: Проверить готовность процесса и PostgreSQL
+      responses:
+        '200':
+          $ref: '#/components/responses/Healthy'
+        '503':
+          $ref: '#/components/responses/Failure'
+  /projects:
+    post:
+      operationId: createProject
+      summary: Создать проект и запись журнала
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  description: Имя после удаления обрамляющих пробелов содержит от 1 до 120 символов без управляющих символов.
+      responses:
+        '201':
+          description: Проект сохранён и транзакция подтверждена
+          headers:
+            Location:
+              schema:
+                type: string
+              example: /projects/0123456789abcdef0123456789abcdef
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '504':
+          $ref: '#/components/responses/Failure'
+  /projects/{id}:
+    get:
+      operationId: getProject
+      summary: Прочитать проект
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            $ref: '#/components/schemas/ProjectID'
+      responses:
+        '200':
+          description: Проект найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '504':
+          $ref: '#/components/responses/Failure'
+components:
+  responses:
+    Healthy:
+      description: Проверка пройдена
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status]
+            properties:
+              status:
+                const: Healthy
+    Failure:
+      description: Машиночитаемый отказ. Код неизвестного исхода commit требует сверки состояния перед повтором.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    ProjectID:
+      type: string
+      pattern: '^[0-9a-f]{32}$'
+    Project:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          $ref: '#/components/schemas/ProjectID'
+        name:
+          type: string
+    Problem:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        traceId:
+          type: string
+        issues:
+          type: array
+          items:
+            type: object
+            required: [code, message]
+            properties:
+              code:
+                type: string
+              message:
+                type: string
